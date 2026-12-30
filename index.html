@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUKESCAMPUSSTORE — Campus & Public Marketplace Ghana</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    :root {
+      --brand: #f68b1e;
+      --brand-dark: #d9730e;
+      --bg: #f5f5f5;
+      --card: #ffffff;
+      --ink: #1f2328;
+      --muted: #666c75;
+      --border: #e6e8eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); padding-bottom: 84px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .top-row { display: flex; align-items: center; gap: 8px; }
+    .logo { font-weight: 800; font-size: 16px; color: var(--brand); letter-spacing: -0.3px; white-space: nowrap; }
+    .search-wrap { flex: 1; display: flex; gap: 6px; }
+    .search-wrap input {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 14px;
+    }
+    .btn {
+      border: none; border-radius: 6px; padding: 9px 12px;
+      font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn-brand { background: var(--brand); color: #fff; }
+    .btn-brand:active { background: var(--brand-dark); }
+    .btn-ghost { background: #eef0f2; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
+    .sub-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+    .sub-row select {
+      flex: 1; padding: 7px 8px; border-radius: 6px;
+      border: 1px solid var(--border); background: #fff; font-size: 13px;
+    }
+    .sell-link { font-size: 12px; font-weight: 700; color: var(--brand-dark); text-decoration: none; white-space: nowrap; }
+    .cats {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
+      background: var(--card); border-bottom: 1px solid var(--border);
+    }
+    .cat-pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; white-space: nowrap; cursor: pointer;
+    }
+    .cat-pill.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+    .flash-bar {
+      background: linear-gradient(90deg, #282c34, #141619); color: #fff;
+      border-radius: 8px; padding: 12px 14px; display: flex;
+      justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .flash-bar span { color: var(--brand); font-weight: 700; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 720px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .card {
+      background: var(--card); border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .thumb-wrap { position: relative; aspect-ratio: 1 / 1; background: #eceff2; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge {
+      position: absolute; top: 6px; left: 6px; background: #fff3e6;
+      color: var(--brand-dark); font-size: 11px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .card-body { padding: 9px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .title { font-size: 13px; line-height: 1.3; font-weight: 600; }
+    .campus-tag { font-size: 11px; color: var(--muted); }
+    .price { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .old-price { font-size: 11px; color: var(--muted); text-decoration: line-through; margin-left: 4px; }
+    .card-body .btn { margin-top: auto; width: 100%; }
+    .orders-box {
+      margin-top: 16px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px;
+    }
+    .order-row { border-top: 1px solid var(--border); padding: 10px 0; font-size: 13px; }
+    .cart-bar {
+      position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50;
+      background: var(--brand); color: #fff; border-radius: 10px;
+      padding: 12px 16px; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+      cursor: pointer;
+    }
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: flex-end; z-index: 60;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      background: #fff; width: 100%; max-height: 85vh; overflow-y: auto;
+      border-radius: 14px 14px 0 0; padding: 16px;
+    }
+    .field { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; margin-top: 8px; font-size: 14px; }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="logo">DUKES</div>
+      <div class="search-wrap">
+        <input id="searchInput" type="search" placeholder="Search phones, thrift, food..." />
+        <button class="btn btn-brand" onclick="loadProducts()">Go</button>
+      </div>
+    </div>
+    <div class="sub-row">
+      <select id="campusSelect" onchange="loadProducts()">
+        <option value="ALL">All Ghana Campuses & Vendors</option>
+      </select>
+      <a class="sell-link" href="/sell.html">Sell on Dukes →</a>
+    </div>
+  </header>
+
+  <div class="cats" id="categoryBar"></div>
+
+  <main class="container">
+    <div class="flash-bar">
+      <div>
+        <div style="font-weight:800; font-size:15px;">Flash Deals & Escrow Protected</div>
+        <div style="font-size:12px; opacity:0.85;">4-digit Delivery PIN protects buyers & sellers</div>
+      </div>
+      <span id="countdown">02:45:10</span>
+    </div>
+
+    <div class="grid" id="productGrid"></div>
+
+    <section class="orders-box">
+      <h3 style="font-size:15px; margin-bottom:6px;">My Orders & 4-Digit Delivery PIN</h3>
+      <div style="display:flex; gap:8px;">
+        <input class="field" style="margin-top:0;" id="lookupEmail" type="email" placeholder="Enter checkout email to view PIN" />
+        <button class="btn btn-ghost" onclick="lookupOrders()">Check</button>
+      </div>
+      <div id="lookupResults"></div>
+    </section>
+  </main>
+
+  <div class="cart-bar" onclick="openCart()">
+    <span id="cartSummary">Cart (0) • GH₵ 0.00</span>
+    <span>Checkout →</span>
+  </div>
+
+  <div class="drawer-backdrop" id="cartDrawer" onclick="if(event.target===this)closeCart()">
+    <div class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3>Escrow Checkout</h3>
+        <button class="btn btn-ghost" onclick="closeCart()">Close</button>
+      </div>
+      <div id="cartItems"></div>
+      <input class="field" id="buyerEmail" type="email" placeholder="Your email (for receipt & PIN lookup)" />
+      <input class="field" id="buyerPhone" type="tel" placeholder="MoMo / WhatsApp number" />
+      <input class="field" id="pickupPoint" type="text" placeholder="Hall gate, campus junction, or delivery address" />
+      <div style="margin-top:10px; font-size:13px; color:var(--muted);">Includes GH₵ 3.00 Buyer Protection Fee</div>
+      <button class="btn btn-brand" style="width:100%; margin-top:12px;" onclick="checkoutWithPaystack()">Pay with Paystack (Escrow)</button>
+    </div>
+  </div>
+
+  <script>
+    let appConfig = { paystackPublicKey: '', campuses: [], categories: [] };
+    let activeCategory = 'ALL';
+    let cart = [];
+
+    const svgArt = (label, accent, bg) =>
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" rx="24" fill="${bg}"/>
+          <circle cx="200" cy="165" r="78" fill="${accent}" opacity="0.18"/>
+          <rect x="135" y="105" width="130" height="170" rx="18" fill="#ffffff" stroke="${accent}" stroke-width="6"/>
+          <circle cx="200" cy="252" r="7" fill="${accent}"/>
+          <text x="200" y="332" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="700" fill="#1f2328">${label}</text>
+        </svg>`
+      );
+
+    const FALLBACK_PRODUCTS = [
+      { id: 'demo-1', title: 'iPhone 12 Mini 128GB (Clean)', price: 3200, oldPrice: 3650, campus: 'UG', category: 'Phones & Tablets', image: svgArt('iPhone 12 Mini', '#f68b1e', '#fff4e8') },
+      { id: 'demo-2', title: 'Campus Thrift Hoodie Bundle', price: 140, oldPrice: 190, campus: 'KNUST', category: 'Fashion & Thrift', image: svgArt('Thrift Hoodie', '#16803c', '#eaf7ef') },
+      { id: 'demo-3', title: 'Nursing Clinical Notes Pack', price: 65, oldPrice: 80, campus: 'NTC', category: 'Books & Stationery', image: svgArt('Clinical Notes', '#2563eb', '#eef4ff') },
+      { id: 'demo-4', title: 'Rechargeable Study Lamp', price: 185, oldPrice: 230, campus: 'ALL_GHANA', category: 'Hostel & Room Essentials', image: svgArt('Study Lamp', '#b45309', '#fef3c7') }
+    ];
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('/api/config');
+        if (res.ok) appConfig = await res.json();
+      } catch (_) {}
+
+      const sel = document.getElementById('campusSelect');
+      (appConfig.campuses || []).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+
+      renderCategories();
+      loadProducts();
+      renderCartBar();
+    }
+
+    function renderCategories() {
+      const cats = ['ALL', ...(appConfig.categories || ['Phones & Tablets', 'Fashion & Thrift', 'Books & Stationery', 'Hostel & Room Essentials'])];
+      document.getElementById('categoryBar').innerHTML = cats.map(cat =>
+        `<button class="cat-pill ${cat === activeCategory ? 'active' : ''}" onclick="selectCat('${esc(cat)}')">${cat === 'ALL' ? 'All Categories' : esc(cat)}</button>`
+      ).join('');
+    }
+
+    function selectCat(cat) {
+      activeCategory = cat;
+      renderCategories();
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      const campus = document.getElementById('campusSelect').value;
+      const q = document.getElementById('searchInput').value.trim();
+      const params = new URLSearchParams({ campus, category: activeCategory, q });
+      let products = [];
+      try {
+        const res = await fetch('/api/products?' + params.toString());
+        if (res.ok) {
+          const data = await res.json();
+          products = data.products || [];
+        }
+      } catch (_) {}
+
+      if (!products.length) products = FALLBACK_PRODUCTS;
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map(p => {
+        const fallback = svgArt(p.title || 'Dukes', '#f68b1e', '#fff4e8');
+        const imgSrc = p.image || fallback;
+        return `
+          <div class="card">
+            <div class="thumb-wrap">
+              <span class="badge">${esc(p.campus || 'GH')}</span>
+              <img src="${esc(imgSrc)}" alt="${esc(p.title)}" onerror="this.onerror=null;this.src='${esc(fallback)}';" />
+            </div>
+            <div class="card-body">
+              <div class="title">${esc(p.title)}</div>
+              <div class="campus-tag">${esc(p.category || '')}</div>
+              <div>
+                <span class="price">GH₵ ${Number(p.price || 0).toLocaleString()}</span>
+                ${p.oldPrice ? `<span class="old-price">GH₵ ${Number(p.oldPrice).toLocaleString()}</span>` : ''}
+              </div>
+              <button class="btn btn-brand" onclick='addToCart(${JSON.stringify({ productId: p.id, title: p.title, price: Number(p.price || 0) })})'>Add to Cart</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(item) {
+      const found = cart.find(x => x.productId === item.productId);
+      if (found) found.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      renderCartBar();
+    }
+
+    function renderCartBar() {
+      const count = cart.reduce((s, x) => s + x.qty, 0);
+      const subtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById('cartSummary').textContent = `Cart (${count}) • GH₵ ${subtotal.toFixed(2)}`;
+      document.getElementById('cartItems').innerHTML = cart.length
+        ? cart.map(x => `<div class="cart-item"><span>${esc(x.title)} × ${x.qty}</span><strong>GH₵ ${(x.price * x.qty).toFixed(2)}</strong></div>`).join('')
+        : '<p style="font-size:13px; color:var(--muted);">Your cart is empty.</p>';
+    }
+
+    function openCart() { renderCartBar(); document.getElementById('cartDrawer').classList.add('open'); }
+    function closeCart() { document.getElementById('cartDrawer').classList.remove('open'); }
+
+    async function checkoutWithPaystack() {
+      try {
+        if (!cart.length) return alert('Add at least one item first.');
+        const buyerEmail = document.getElementById('buyerEmail').value.trim();
+        const buyerPhone = document.getElementById('buyerPhone').value.trim();
+        const pickupPoint = document.getElementById('pickupPoint').value.trim();
+        const buyerCampus = document.getElementById('campusSelect').value;
+        if (!buyerEmail) return alert('Enter your email for the receipt.');
+        if (!appConfig.paystackPublicKey) return alert('Paystack public key missing on server.');
+        if (typeof PaystackPop === 'undefined') return alert('Paystack script did not load.');
+
+        const res = await fetch('/api/orders/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ buyerEmail, buyerPhone, buyerCampus, pickupPoint, items: cart })
+        });
+        const orderData = await res.json();
+        if (!res.ok) return alert(orderData.error || 'Checkout failed.');
+
+        const handler = PaystackPop.setup({
+          key: appConfig.paystackPublicKey,
+          email: buyerEmail,
+          amount: Math.round(Number(orderData.totalAmount) * 100),
+          currency: 'GHS',
+          ref: orderData.paymentRef,
+          callback: function(response) {
+            cart = [];
+            renderCartBar();
+            closeCart();
+            document.getElementById('lookupEmail').value = buyerEmail;
+            lookupOrders();
+            alert('Payment received! Ref: ' + response.reference + '. Check My Orders below for your Delivery PIN.');
+          }
+        });
+        handler.openIframe();
+      } catch (err) {
+        alert('Checkout error: ' + (err && err.message ? err.message : err));
+      }
+    }
+
+    async function lookupOrders() {
+      const email = document.getElementById('lookupEmail').value.trim();
+      if (!email) return alert('Enter your email.');
+      const res = await fetch('/api/orders/lookup?email=' + encodeURIComponent(email));
+      const data = await res.json();
+      const box = document.getElementById('lookupResults');
+      if (!res.ok) {
+        box.innerHTML = `<p style="color:#b91c1c; margin-top:8px;">${esc(data.error || 'Lookup failed')}</p>`;
+        return;
+      }
+      const orders = data.orders || [];
+      box.innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="order-row">
+              <div><strong>${esc(o.sellerName)}</strong> — Status: <strong>${esc(o.status)}</strong></div>
+              <div>Order ID: <code>${esc(o.id)}</code> ${o.deliveryPin ? `| Delivery PIN: <strong>${esc(o.deliveryPin)}</strong>` : ''}</div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--muted); margin-top:8px;">No orders found for this email.</p>';
+    }
+
+    init();
+  </script>
+</body>
+</html>
