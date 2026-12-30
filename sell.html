@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sell on Dukes — DUKESCAMPUSSTORE</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f5f5f5; color: #1f2328; margin: 0; padding: 16px; }
+    .wrap { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #e6e8eb; }
+    h1, h2 { color: #f68b1e; margin-bottom: 8px; }
+    h1 { font-size: 22px; }
+    h2 { font-size: 17px; margin-top: 22px; }
+    .field { width: 100%; padding: 10px; border: 1px solid #d0d5dd; border-radius: 8px; margin-top: 8px; font-size: 14px; }
+    .btn { background: #f68b1e; color: #fff; border: none; border-radius: 8px; padding: 11px 14px; font-weight: 700; width: 100%; margin-top: 10px; cursor: pointer; }
+    .btn-dark { background: #1f2328; }
+    .order-card { border: 1px solid #e6e8eb; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13px; }
+    a { color: #d9730e; text-decoration: none; font-weight: 600; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="/">← Back to Storefront</a>
+    <h1>Sell on Dukes</h1>
+    <p style="color:#666c75; font-size:14px;">Paste your Firebase ID token (or connect Firebase Auth SDK) to save profiles, list products, and release escrow via 4-digit PIN.</p>
+
+    <input class="field" id="idToken" type="password" placeholder="Firebase ID Token (Bearer)" />
+
+    <h2>1. Seller Profile</h2>
+    <select class="field" id="sellerType">
+      <option value="STUDENT">Verified Student / Nursing Trainee</option>
+      <option value="BUSINESS">External Merchant / Business</option>
+    </select>
+    <input class="field" id="storeName" placeholder="Store or Brand Name" />
+    <input class="field" id="momoNumber" placeholder="MoMo Payout Number (e.g. 024XXXXXXX)" />
+    <button class="btn" onclick="saveProfile()">Save Seller Profile</button>
+
+    <h2>2. List a Product</h2>
+    <input class="field" id="productTitle" placeholder="Product Title" />
+    <input class="field" id="productPrice" type="number" placeholder="Price (GH₵)" />
+    <select class="field" id="productCategory">
+      <option value="Phones & Tablets">Phones & Tablets</option>
+      <option value="Laptops & Electronics">Laptops & Electronics</option>
+      <option value="Fashion & Thrift">Fashion & Thrift</option>
+      <option value="Beauty & Hair">Beauty & Hair</option>
+      <option value="Food & Snacks">Food & Snacks</option>
+      <option value="Books & Stationery">Books & Stationery</option>
+      <option value="Hostel & Room Essentials">Hostel & Room Essentials</option>
+      <option value="Services & Repairs">Services & Repairs</option>
+    </select>
+    <input class="field" id="productImage" type="url" placeholder="Image HTTPS URL (Firebase Storage or Cloudinary)" />
+    <button class="btn" onclick="createProduct()">Publish Listing</button>
+
+    <h2>3. Orders & PIN Escrow Release</h2>
+    <button class="btn btn-dark" onclick="loadSellerOrders()">Load My Orders</button>
+    <div id="sellerOrders"></div>
+  </div>
+
+  <script>
+    function authHeaders() {
+      const token = document.getElementById('idToken').value.trim();
+      return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token };
+    }
+
+    async function saveProfile() {
+      const res = await fetch('/api/seller/profile', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          sellerType: document.getElementById('sellerType').value,
+          storeName: document.getElementById('storeName').value.trim(),
+          momoNumber: document.getElementById('momoNumber').value.trim()
+        })
+      });
+      const data = await res.json();
+      alert(res.ok ? 'Profile saved!' : (data.error || 'Failed'));
+    }
+
+    async function createProduct() {
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('productTitle').value.trim(),
+          price: Number(document.getElementById('productPrice').value),
+          category: document.getElementById('productCategory').value,
+          image: document.getElementById('productImage').value.trim()
+        })
+      });
+      const data = await res.json();
+      alert(res.ok ? 'Product published! ID: ' + data.id : (data.error || 'Failed'));
+    }
+
+    async function loadSellerOrders() {
+      const res = await fetch('/api/seller/orders', { headers: authHeaders() });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Could not load orders');
+      const orders = data.orders || [];
+      document.getElementById('sellerOrders').innerHTML = orders.length
+        ? orders.map(o => `
+            <div class="order-card">
+              <div><strong>Order:</strong> <code>${o.id}</code> | <strong>Status:</strong> ${o.status}</div>
+              <div><strong>Net Payout:</strong> GH₵ ${Number(o.sellerNet || 0).toFixed(2)}</div>
+              ${o.status === 'PAID_ESCROW' ? `
+                <input class="field" id="pin-${o.id}" placeholder="Enter buyer 4-digit PIN" />
+                <button class="btn" onclick="releaseEscrow('${o.id}')">Release Escrow</button>
+              ` : ''}
+            </div>
+          `).join('')
+        : '<p style="color:#666c75; margin-top:8px;">No orders yet.</p>';
+    }
+
+    async function releaseEscrow(orderId) {
+      const pin = document.getElementById('pin-' + orderId).value.trim();
+      const res = await fetch('/api/orders/confirm-delivery', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ orderId, deliveryPin: pin })
+      });
+      const data = await res.json();
+      alert(res.ok ? 'Escrow released: GH₵ ' + data.released : (data.error || 'Invalid PIN'));
+      loadSellerOrders();
+    }
+  </script>
+</body>
+</html>

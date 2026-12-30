@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUKESCAMPUSSTORE — Private Admin</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111318; color: #f3f4f6; margin: 0; padding: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { background: #1c2029; border: 1px solid #2d3340; border-radius: 10px; padding: 16px; }
+    .num { font-size: 28px; font-weight: 800; color: #f68b1e; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Private Admin Control Panel</h1>
+  <p style="color:#9ca3af;">Protected outside <code>public/</code> via <code>requireAdmin.js</code>.</p>
+  <div class="cards">
+    <div class="card"><div>Pending Verifications</div><div class="num" id="pendingVerifications">—</div></div>
+    <div class="card"><div>Escrow Orders</div><div class="num" id="escrowOrders">—</div></div>
+    <div class="card"><div>Pending Payouts</div><div class="num" id="pendingPayouts">—</div></div>
+  </div>
+  <script>
+    async function loadOverview() {
+      const res = await fetch('/api/admin/overview', { credentials: 'include' });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('pendingVerifications').textContent = data.pendingVerifications ?? 0;
+      document.getElementById('escrowOrders').textContent = data.escrowOrders ?? 0;
+      document.getElementById('pendingPayouts').textContent = data.pendingPayouts ?? 0;
+    }
+    loadOverview();
+  </script>
+</body>
+</html>
